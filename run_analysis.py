@@ -15,10 +15,20 @@ from vertexai.generative_models import GenerativeModel
 # ============================================
 PROJECT_ID = "ril-admin"
 LOCATION = "us-central1"
-MODEL_ID = "gemini-2.5-flash-preview-05-20"
+MODEL_ID = "gemini-2.0-flash-001"  # Modelo estable disponible
 INPUT_FILE = "datos_conversaciones.csv"
 OUTPUT_FILE = "resultados_analisis.csv"
 SAMPLE_SIZE = None  # None = procesar todo, o poner número (ej: 100)
+
+# Columnas del CSV (el archivo no tiene headers)
+CSV_COLUMNS = [
+    'session_id', 'user_id', 'total_events', 'user_messages', 'agent_messages',
+    'first_interaction', 'last_interaction', 'duracion_minutos', 'session_title',
+    'user_first_name', 'user_last_name', 'user_area', 'user_sector', 'user_charge',
+    'user_job_title', 'user_country', 'user_city', 'user_messages_text',
+    'feedback_count', 'positive_feedback', 'negative_feedback', 'has_feedback',
+    'feedback_comments', 'error_types'
+]
 
 # ============================================
 # PROMPT DE ANÁLISIS
@@ -105,9 +115,9 @@ def main():
     model = GenerativeModel(MODEL_ID)
     print(f"✅ Modelo: {MODEL_ID}")
 
-    # Cargar datos
+    # Cargar datos (sin headers, los agregamos)
     print(f"\n📂 Cargando datos desde: {INPUT_FILE}")
-    df = pd.read_csv(INPUT_FILE)
+    df = pd.read_csv(INPUT_FILE, header=None, names=CSV_COLUMNS)
     print(f"   Total conversaciones: {len(df)}")
 
     # Muestra si está configurado
