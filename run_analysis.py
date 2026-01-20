@@ -16,18 +16,17 @@ from vertexai.generative_models import GenerativeModel
 PROJECT_ID = "ril-admin"
 LOCATION = "us-central1"
 MODEL_ID = "gemini-2.0-flash-001"  # Modelo estable disponible
-INPUT_FILE = "datos_conversaciones.csv"
+INPUT_FILE = "conversaciones_12al18enero2025.csv"
 OUTPUT_FILE = "resultados_analisis.csv"
-SAMPLE_SIZE = None  # None = procesar todo, o poner número (ej: 100)
+SAMPLE_SIZE = 5  # None = procesar todo, o poner número (ej: 100)
 
 # Columnas del CSV (el archivo no tiene headers)
 CSV_COLUMNS = [
     'session_id', 'user_id', 'total_events', 'user_messages', 'agent_messages',
-    'first_interaction', 'last_interaction', 'duracion_minutos', 'session_title',
-    'user_first_name', 'user_last_name', 'user_area', 'user_sector', 'user_charge',
-    'user_job_title', 'user_country', 'user_city', 'user_messages_text',
-    'feedback_count', 'positive_feedback', 'negative_feedback', 'has_feedback',
-    'feedback_comments', 'error_types'
+    'first_interaction', 'last_interaction', 'duracion_minutos', 'session_title', 
+    'user_area', 'user_sector', 'user_charge', 'user_job_title', 'user_country', 
+    'user_city', 'user_messages_text', 'feedback_count', 'positive_feedback', 
+    'negative_feedback', 'has_feedback',
 ]
 
 # ============================================
@@ -36,7 +35,6 @@ CSV_COLUMNS = [
 SUMMARY_PROMPT = """Analiza esta conversación entre un funcionario público municipal y un asistente de IA de la Red de Innovación Local (RIL).
 
 CONTEXTO DEL USUARIO:
-- Nombre: {user_name}
 - Área: {user_area}
 - Cargo: {user_charge}
 
@@ -76,12 +74,10 @@ JSON:"""
 
 def process_conversation(model, row):
     """Procesa una conversación y retorna el resultado estructurado"""
-    user_name = f"{row.get('user_first_name', '')} {row.get('user_last_name', '') or ''}".strip()
     user_area = str(row.get('user_area', 'No especificada')) if pd.notna(row.get('user_area')) else "No especificada"
     user_charge = str(row.get('user_charge', 'No especificado')) if pd.notna(row.get('user_charge')) else "No especificado"
 
     prompt = SUMMARY_PROMPT.format(
-        user_name=user_name,
         user_area=user_area,
         user_charge=user_charge,
         session_title=str(row.get('session_title', 'Sin título')),
@@ -139,7 +135,7 @@ def main():
             errors += 1
 
         # Progress cada 20
-        if (idx + 1) % 20 == 0:
+        if (idx + 1) % 1 == 0:
             elapsed = (datetime.now() - start).seconds
             print(f"   [{idx+1}/{len(df)}] ✓ ({elapsed}s, {errors} errores)")
             # Guardar parcial
